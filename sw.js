@@ -1,20 +1,26 @@
-/* GRAHA VANI — Service Worker v8
-   ప్రింట్ CSS ఇంజెక్ట్ — పట్టికలు, చక్రాలు, విభాగాల జాబితా సరిచేయడం */
-const CACHE = 'gv-v8';
+/* GRAHA VANI — Service Worker v9
+   HTML లో Firebase కాన్ఫిగ్ + ప్రింట్ CSS ఇంజెక్ట్ చేస్తుంది */
+const CACHE = 'gv-v9';
 
+/* Firebase వెబ్ కాన్ఫిగ్ — యాప్ window.__GV_FB_CFG చదువుతుంది */
+const FB_JS =
+  '<script>window.__GV_FB_CFG={projectId:"graha-vani",' +
+  'apiKey:"AIzaSyBWCizhw8_9YC4_d-NhdkCJdJ05Bn8YjAs",' +
+  'authDomain:"graha-vani.firebaseapp.com",' +
+  'appId:"1:38369027424:web:61645a133f2a7b40852a05",' +
+  'measurementId:"G-FV4JEG49RC"};</script>';
+
+/* ప్రింట్ CSS */
 const PRINT_CSS = '@media print{' +
-  /* ఇన్‌స్టాల్ బార్ + డయాగ్నస్టిక్ */
   '#gvInstallBar{display:none!important;visibility:hidden!important;height:0!important;' +
   'overflow:hidden!important;position:absolute!important;left:-9999px!important}' +
   '#gvDiag{display:none!important}' +
-  /* విభాగాల జాబితా (secrow) తీసేయి — కంటెంట్ మాత్రమే */
   '#out .secrow{display:none!important}' +
   '#out .secitem{display:block!important;margin:0 0 6mm!important;break-inside:auto!important}' +
   '#out .secbody{display:block!important;border:none!important;padding:0!important;' +
   'margin:0!important;background:#fff!important}' +
   '#out .secbody:empty{display:none!important}' +
   '#out .card.menu{display:block!important;border:none!important;padding:0!important;margin:0!important}' +
-  /* పట్టికలు */
   'table,table.grid{width:100%!important;border-collapse:collapse!important;' +
   'font-size:8.4pt!important;page-break-inside:auto!important;margin:2mm 0!important}' +
   'table th,table td,table.grid th,table.grid td{border:0.6px solid #555!important;' +
@@ -23,7 +29,6 @@ const PRINT_CSS = '@media print{' +
   'print-color-adjust:exact!important}' +
   'tr{page-break-inside:avoid!important;break-inside:avoid!important}' +
   'thead{display:table-header-group}' +
-  /* చక్రాలు */
   '.kundali-grid{display:grid!important;page-break-inside:avoid!important;' +
   'break-inside:avoid!important;max-width:320px!important;margin:3mm auto!important;' +
   'border:1.5px solid #7a1f1f!important}' +
@@ -33,6 +38,20 @@ const PRINT_CSS = '@media print{' +
   '.card{border:none!important;box-shadow:none!important;padding:0!important;' +
   'margin:0 0 5mm!important;background:#fff!important}' +
   '}';
+
+function patch(txt) {
+  try {
+    /* 1) Firebase కాన్ఫిగ్ — <head> లో మొదట పెట్టు */
+    if (txt.indexOf('window.__GV_FB_CFG={') === -1 && txt.indexOf('<head>') !== -1) {
+      txt = txt.replace('<head>', '<head>' + FB_JS);
+    }
+    /* 2) ప్రింట్ CSS */
+    if (txt.indexOf('#gvInstallBar{display:none') === -1 && txt.indexOf('</style>') !== -1) {
+      txt = txt.replace('</style>', PRINT_CSS + '</style>');
+    }
+  } catch (e) {}
+  return txt;
+}
 
 self.addEventListener('install', e => { self.skipWaiting(); });
 
@@ -66,10 +85,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(
       fetch(req, {cache: 'no-store'}).then(function (res) {
         return res.text().then(function (txt) {
-          if (txt.indexOf('gv-v8-print') === -1 && txt.indexOf('</style>') !== -1) {
-            txt = txt.replace('</style>', PRINT_CSS + '</style>');
-          }
-          return new Response(txt, {
+          return new Response(patch(txt), {
             status: 200,
             headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}
           });
