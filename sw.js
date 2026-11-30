@@ -1,15 +1,37 @@
-/* GRAHA VANI — Service Worker v7
-   కేవలం ప్రింట్ CSS ఇంజెక్ట్ చేస్తుంది (చిన్న మార్పు).
-   మిగిలినవి యథాతథంగా పంపుతుంది. */
-const CACHE = 'gv-v7';
+/* GRAHA VANI — Service Worker v8
+   ప్రింట్ CSS ఇంజెక్ట్ — పట్టికలు, చక్రాలు, విభాగాల జాబితా సరిచేయడం */
+const CACHE = 'gv-v8';
 
-const PRINT_CSS =
-  '@media print{' +
+const PRINT_CSS = '@media print{' +
+  /* ఇన్‌స్టాల్ బార్ + డయాగ్నస్టిక్ */
   '#gvInstallBar{display:none!important;visibility:hidden!important;height:0!important;' +
   'overflow:hidden!important;position:absolute!important;left:-9999px!important}' +
   '#gvDiag{display:none!important}' +
+  /* విభాగాల జాబితా (secrow) తీసేయి — కంటెంట్ మాత్రమే */
   '#out .secrow{display:none!important}' +
-  '#out .secbody{display:block!important;border:none!important;padding:0!important;background:#fff!important}' +
+  '#out .secitem{display:block!important;margin:0 0 6mm!important;break-inside:auto!important}' +
+  '#out .secbody{display:block!important;border:none!important;padding:0!important;' +
+  'margin:0!important;background:#fff!important}' +
+  '#out .secbody:empty{display:none!important}' +
+  '#out .card.menu{display:block!important;border:none!important;padding:0!important;margin:0!important}' +
+  /* పట్టికలు */
+  'table,table.grid{width:100%!important;border-collapse:collapse!important;' +
+  'font-size:8.4pt!important;page-break-inside:auto!important;margin:2mm 0!important}' +
+  'table th,table td,table.grid th,table.grid td{border:0.6px solid #555!important;' +
+  'padding:2px 3px!important;vertical-align:top!important}' +
+  'table th{background:#f3ece0!important;-webkit-print-color-adjust:exact!important;' +
+  'print-color-adjust:exact!important}' +
+  'tr{page-break-inside:avoid!important;break-inside:avoid!important}' +
+  'thead{display:table-header-group}' +
+  /* చక్రాలు */
+  '.kundali-grid{display:grid!important;page-break-inside:avoid!important;' +
+  'break-inside:avoid!important;max-width:320px!important;margin:3mm auto!important;' +
+  'border:1.5px solid #7a1f1f!important}' +
+  '.kundali-grid>div{border:0.4px solid #bbb!important;font-size:7.4pt!important;padding:1px!important}' +
+  'svg{page-break-inside:avoid!important;break-inside:avoid!important;max-width:100%!important}' +
+  'h3{page-break-after:avoid!important;break-after:avoid!important}' +
+  '.card{border:none!important;box-shadow:none!important;padding:0!important;' +
+  'margin:0 0 5mm!important;background:#fff!important}' +
   '}';
 
 self.addEventListener('install', e => { self.skipWaiting(); });
@@ -43,9 +65,8 @@ self.addEventListener('fetch', e => {
   if (isHTML) {
     e.respondWith(
       fetch(req, {cache: 'no-store'}).then(function (res) {
-        /* ఇప్పటికే ప్రింట్ CSS ఉంటే యథాతథంగా పంపు */
         return res.text().then(function (txt) {
-          if (txt.indexOf('#gvInstallBar{display:none') === -1 && txt.indexOf('</style>') !== -1) {
+          if (txt.indexOf('gv-v8-print') === -1 && txt.indexOf('</style>') !== -1) {
             txt = txt.replace('</style>', PRINT_CSS + '</style>');
           }
           return new Response(txt, {
