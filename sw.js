@@ -1,11 +1,18 @@
-/* GRAHA VANI — Service Worker v6
-   పూర్తిగా passthrough — ఏమీ కాష్ చేయదు, ఏమీ మార్చదు.
-   (3.3MB పేజీని SW లో ప్రాసెస్ చేయడం ఫోన్ మెమరీకి భారం — అందుకే తీసేశాం) */
-const CACHE = 'gv-v6';
+/* GRAHA VANI — Service Worker v7
+   కేవలం ప్రింట్ CSS ఇంజెక్ట్ చేస్తుంది (చిన్న మార్పు).
+   మిగిలినవి యథాతథంగా పంపుతుంది. */
+const CACHE = 'gv-v7';
 
-self.addEventListener('install', e => {
-  self.skipWaiting();
-});
+const PRINT_CSS =
+  '@media print{' +
+  '#gvInstallBar{display:none!important;visibility:hidden!important;height:0!important;' +
+  'overflow:hidden!important;position:absolute!important;left:-9999px!important}' +
+  '#gvDiag{display:none!important}' +
+  '#out .secrow{display:none!important}' +
+  '#out .secbody{display:block!important;border:none!important;padding:0!important;background:#fff!important}' +
+  '}';
+
+self.addEventListener('install', e => { self.skipWaiting(); });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
@@ -34,15 +41,22 @@ self.addEventListener('fetch', e => {
                  url.pathname.endsWith('.html');
 
   if (isHTML) {
-    /* నేరుగా నెట్‌వర్క్ — ఏ ప్రాసెసింగ్ లేదు, కాష్ లేదు */
     e.respondWith(
-      fetch(req, {cache: 'no-store'}).catch(function(){
+      fetch(req, {cache: 'no-store'}).then(function (res) {
+        /* ఇప్పటికే ప్రింట్ CSS ఉంటే యథాతథంగా పంపు */
+        return res.text().then(function (txt) {
+          if (txt.indexOf('#gvInstallBar{display:none') === -1 && txt.indexOf('</style>') !== -1) {
+            txt = txt.replace('</style>', PRINT_CSS + '</style>');
+          }
+          return new Response(txt, {
+            status: 200,
+            headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}
+          });
+        });
+      }).catch(function () {
         return new Response(
-          '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-          '<div style="font-family:sans-serif;padding:40px 20px;text-align:center;color:#7a1f1f">' +
-          '<h2>ఇంటర్నెట్ లేదు</h2><p>కనెక్షన్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</p>' +
-          '<button onclick="location.reload()" style="margin-top:16px;padding:12px 24px;border:none;' +
-          'border-radius:10px;background:#7a1f1f;color:#fff;font-size:15px;font-weight:700">మళ్లీ ప్రయత్నించండి</button></div>',
+          '<!doctype html><meta charset="utf-8"><div style="font-family:sans-serif;padding:40px;text-align:center;color:#7a1f1f">' +
+          '<h2>ఇంటర్నెట్ లేదు</h2><p>కనెక్షన్ తనిఖీ చేయండి.</p></div>',
           {headers: {'Content-Type': 'text/html; charset=utf-8'}}
         );
       })
