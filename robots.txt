@@ -1,4 +1,62 @@
+# ============================================
+#  GRAHA VANI — robots.txt
+#  https://mokshapublishers-create.github.io/
+#  చివరి నవీకరణ: 2026-12-01
+# ============================================
+
 User-agent: *
 Allow: /
 
+# ---------- 🔒 దాచవలసినవి (టెస్టింగ్ / అడ్మిన్) ----------
+Disallow: /tester.html
+Disallow: /tester
+Disallow: /tester/
+Disallow: /tester*
+Disallow: /app.html
+
+# ---------- 🗂 యాప్ డేటా ఫైల్స్ ----------
+Disallow: /grahavani_content.json
+Disallow: /grahavani-manifest.json
+
+# ---------- 🧹 డెవలప్‌మెంట్ ఫైల్స్ (ఏదైనా మిగిలి ఉంటే) ----------
+Disallow: /*.bak$
+Disallow: /*.zip$
+Disallow: /*.jks$
+Disallow: /*.apk$
+Disallow: /*.aab$
+Disallow: /.git/
+
+# ---------- 🤖 Google AdSense / AdMob ----------
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: AdsBot-Google
+Allow: /
+
+User-agent: AdsBot-Google-Mobile
+Allow: /
+
+# ---------- 🔍 Googlebot ----------
+User-agent: Googlebot
+Allow: /
+Disallow: /tester.html
+Disallow: /app.html
+
+User-agent: Googlebot-Image
+Allow: /
+
+# ---------- 🚫 దుర్వినియోగ బాట్‌లు ----------
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+# ---------- 🗺 Sitemap ----------
 Sitemap: https://mokshapublishers-create.github.io/sitemap.xml
