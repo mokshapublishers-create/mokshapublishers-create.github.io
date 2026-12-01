@@ -1,49 +1,49 @@
 {
-  "name": "GRAHA VANI — వేద జ్యోతిష్యం",
-  "short_name": "GRAHA VANI",
-  "description": "తెలుగు వేద జ్యోతిష్య యాప్ — 20 విభాగాలు, పూర్తిగా ఉచితం",
-  "start_url": "./grahavani.html",
-  "scope": "./",
-  "id": "./grahavani.html",
-  "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "portrait",
-  "background_color": "#FDF6EA",
-  "theme_color": "#7A1F1F",
-  "lang": "te",
-  "dir": "ltr",
-  "categories": [
-    "lifestyle",
-    "education"
-  ],
-  "prefer_related_applications": false,
-  "icons": [
-    {
-      "src": "grahavani-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "grahavani-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "grahavani-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "grahavani-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ]
+ "name": "GRAHA VANI — వేద జ్యోతిష్యం",
+ "short_name": "GRAHA VANI",
+ "description": "తెలుగు వేద జ్యోతిష్య యాప్ — జాతకం, పంచాంగం, పొంతన, గోచారం",
+ "start_url": "./grahavani.html",
+ "scope": "./",
+ "id": "./grahavani.html",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#7A1F1F",
+ "theme_color": "#7A1F1F",
+ "lang": "te",
+ "dir": "ltr",
+ "categories": [
+  "lifestyle",
+  "education"
+ ],
+ "prefer_related_applications": false,
+ "icons": [
+  {
+   "src": "grahavani-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "grahavani-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "grahavani-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "grahavani-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
 }

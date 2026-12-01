@@ -1,9 +1,11 @@
-/* GRAHA VANI — Service Worker v10
+/* GRAHA VANI — Service Worker v11
    • Firebase కాన్ఫిగ్ ఇంజెక్ట్
    • ప్రింట్ CSS ఇంజెక్ట్
-   • ఆటో-అప్‌డేట్: కొత్త వెర్షన్ వచ్చినప్పుడు యాప్ తనంతట తానే రిఫ్రెష్ */
-const CACHE = 'gv-v10';
-const BUILD = '2026-12-01-a';   /* ⬅️ ప్రతి అప్‌డేట్‌లో ఇది మార్చండి */
+   • ఆటో-అప్‌డేట్
+   • ⚡ కాష్ నుంచి తక్షణ స్పందన (stale-while-revalidate) */
+const CACHE   = 'gv-v11';
+const HTMLKEY = 'gv-html-v11';
+const BUILD   = '2026-12-01-b';
 
 /* Firebase వెబ్ కాన్ఫిగ్ */
 const FB_JS =
@@ -13,11 +15,11 @@ const FB_JS =
   'appId:"1:38369027424:web:61645a133f2a7b40852a05",' +
   'measurementId:"G-FV4JEG49RC"};</script>';
 
-/* ఆటో-అప్‌డేట్ స్క్రిప్ట్ — కొత్త SW యాక్టివ్ అయ్యాక ఒకసారి రిఫ్రెష్ */
+/* ఆటో-అప్‌డేట్ */
 const AUTO_JS =
   '<script>(function(){' +
   'if(!("serviceWorker" in navigator))return;' +
-  'var KEY="gv_reload_'+BUILD+'";' +
+  'var KEY="gv_reload_' + BUILD + '";' +
   'navigator.serviceWorker.addEventListener("controllerchange",function(){' +
   'try{if(sessionStorage.getItem(KEY))return;sessionStorage.setItem(KEY,"1");}catch(e){}' +
   'setTimeout(function(){location.reload();},200);' +
@@ -64,10 +66,33 @@ function patch(txt) {
     if (txt.indexOf('#gvInstallBar{display:none') === -1 && txt.indexOf('</style>') !== -1) {
       txt = txt.replace('</style>', PRINT_CSS + '</style>');
     }
-    /* బిల్డ్ మార్కర్ — డీబగ్ కోసం */
     txt = txt.replace('</head>', '<meta name="gv-build" content="' + BUILD + '"></head>');
   } catch (e) {}
   return txt;
+}
+
+function htmlResponse(txt) {
+  return new Response(txt, {
+    status: 200,
+    headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}
+  });
+}
+
+/* నెట్‌వర్క్ నుంచి తెచ్చి ప్యాచ్ చేసి కాష్‌లో పెట్టు */
+function refresh(req) {
+  return fetch(req, {cache: 'no-store'}).then(function (res) {
+    return res.text().then(function (txt) {
+      var out = patch(txt);
+      try {
+        caches.open(CACHE).then(function (c) {
+          c.put(HTMLKEY, new Response(out, {
+            headers: {'Content-Type': 'text/html; charset=utf-8'}
+          }));
+        });
+      } catch (e) {}
+      return out;
+    });
+  });
 }
 
 self.addEventListener('install', e => { self.skipWaiting(); });
@@ -75,17 +100,20 @@ self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(function (keys) {
+        return Promise.all(keys.map(function (k) {
+          return (k === CACHE) ? null : caches.delete(k);
+        }));
+      })
+      .then(function () { return self.clients.claim(); })
   );
 });
 
 self.addEventListener('message', e => {
   if (e.data === 'gv-reset') {
-    caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k))));
-  }
-  if (e.data === 'gv-version' && e.source) {
-    try { e.source.postMessage({type: 'gv-version', build: BUILD}); } catch (err) {}
+    caches.keys().then(function (ks) {
+      ks.forEach(function (k) { caches.delete(k); });
+    });
   }
 });
 
@@ -102,24 +130,32 @@ self.addEventListener('fetch', e => {
                  url.pathname.endsWith('.html');
 
   if (isHTML) {
-    /* ఎప్పుడూ నెట్‌వర్క్ నుంచే — అప్‌డేట్ ఆటోమేటిక్ */
     e.respondWith(
-      fetch(req, {cache: 'no-store'}).then(function (res) {
-        return res.text().then(function (txt) {
-          return new Response(patch(txt), {
-            status: 200,
-            headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}
+      caches.open(CACHE).then(function (c) {
+        return c.match(HTMLKEY).then(function (hit) {
+          /* కాష్ ఉంటే — వెంటనే ఇచ్చేయి, వెనుక నెట్‌వర్క్ నుంచి అప్‌డేట్ */
+          if (hit) {
+            refresh(req).catch(function () {});
+            return hit;
+          }
+          /* మొదటిసారి — నెట్‌వర్క్ నుంచి */
+          return refresh(req).then(function (txt) {
+            return htmlResponse(txt);
           });
         });
       }).catch(function () {
-        return new Response(
-          '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-          '<div style="font-family:sans-serif;padding:40px 20px;text-align:center;color:#7a1f1f">' +
-          '<h2>ఇంటర్నెట్ లేదు</h2><p>కనెక్షన్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</p>' +
-          '<button onclick="location.reload()" style="margin-top:16px;padding:12px 24px;border:none;' +
-          'border-radius:10px;background:#7a1f1f;color:#fff;font-size:15px;font-weight:700">మళ్లీ ప్రయత్నించండి</button></div>',
-          {headers: {'Content-Type': 'text/html; charset=utf-8'}}
-        );
+        return refresh(req).then(function (txt) {
+          return htmlResponse(txt);
+        }).catch(function () {
+          return new Response(
+            '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<div style="font-family:sans-serif;padding:40px 20px;text-align:center;color:#7a1f1f">' +
+            '<h2>ఇంటర్నెట్ లేదు</h2><p>కనెక్షన్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</p>' +
+            '<button onclick="location.reload()" style="margin-top:16px;padding:12px 24px;border:none;' +
+            'border-radius:10px;background:#7a1f1f;color:#fff;font-size:15px;font-weight:700">మళ్లీ ప్రయత్నించండి</button></div>',
+            {headers: {'Content-Type': 'text/html; charset=utf-8'}}
+          );
+        });
       })
     );
     return;
