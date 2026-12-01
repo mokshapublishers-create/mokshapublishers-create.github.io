@@ -5,7 +5,7 @@
    • ⚡ కాష్ నుంచి తక్షణ స్పందన (stale-while-revalidate) */
 const CACHE   = 'gv-v11';
 const HTMLKEY = 'gv-html-v11';
-const BUILD   = '2026-12-01-b';
+const BUILD   = '2026-12-01-c';
 
 /* Firebase వెబ్ కాన్ఫిగ్ */
 const FB_JS =
