@@ -1,16 +1,13 @@
-/* GRAHA VANI — Service Worker v12 (బుల్లెట్‌ప్రూఫ్) */
-const CACHE   = 'gv-v12';
-const HTMLKEY = 'gv-html-v12';
-const BUILD   = '2026-12-01-f';
+/* GRAHA VANI — Service Worker v12 (కనిష్ఠ, సురక్షితం) */
+var CACHE   = 'gv-v12';
+var HTMLKEY = 'gv-html-v12';
+var BUILD   = '2026-12-01-f';
 
-/* Firebase కాన్ఫిగ్ */
-const FB_JS = '<script>window.__GV_FB_CFG={projectId:"graha-vani",apiKey:"AIzaSyBWCizhw8_9YC4_d-NhdkCJdJ05Bn8YjAs",authDomain:"graha-vani.firebaseapp.com",appId:"1:38369027424:web:61645a133f2a7b40852a05",measurementId:"G-FV4JEG49RC"};<\/script>';
+var FB_JS = '<script>window.__GV_FB_CFG={projectId:"graha-vani",apiKey:"AIzaSyBWCizhw8_9YC4_d-NhdkCJdJ05Bn8YjAs",authDomain:"graha-vani.firebaseapp.com",appId:"1:38369027424:web:61645a133f2a7b40852a05",measurementId:"G-FV4JEG49RC"};<\/script>';
 
-/* ఆటో-అప్‌డేట్ */
-const AUTO_JS = '<script>(function(){if(!("serviceWorker" in navigator))return;var K="gv_rl_'+BUILD+'";navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1");}catch(e){}setTimeout(function(){location.reload();},200);});})();<\/script>';
+var AUTO_JS = '<script>(function(){if(!("serviceWorker" in navigator))return;var K="gv_rl_'+BUILD+'";navigator.serviceWorker.addEventListener("controllerchange",function(){try{if(sessionStorage.getItem(K))return;sessionStorage.setItem(K,"1");}catch(e){}setTimeout(function(){location.reload();},200);});})();<\/script>';
 
-/* ప్రింట్ CSS */
-const PRINT_CSS = '@media print{#gvInstallBar{display:none!important}#out .secrow{display:none!important}#out .secbody{display:block!important}#out .secitem{display:block!important}table,table.grid{width:100%!important;border-collapse:collapse!important;font-size:8.4pt!important}table th,table td{border:0.6px solid #555!important;padding:2px 3px!important}tr{page-break-inside:avoid!important}.kundali-grid{page-break-inside:avoid!important}svg{page-break-inside:avoid!important;max-width:100%!important}h3{page-break-after:avoid!important}.card{border:none!important;box-shadow:none!important;padding:0!important}}';
+var PRINT_CSS = '@media print{#gvInstallBar{display:none!important}#out .secrow{display:none!important}#out .secbody{display:block!important}#out .secitem{display:block!important}table,table.grid{width:100%!important;border-collapse:collapse!important;font-size:8.4pt!important}table th,table td{border:0.6px solid #555!important;padding:2px 3px!important}tr{page-break-inside:avoid!important}.kundali-grid{page-break-inside:avoid!important}svg{page-break-inside:avoid!important;max-width:100%!important}h3{page-break-after:avoid!important}.card{border:none!important;box-shadow:none!important;padding:0!important}}';
 
 function patch(t) {
   try {
@@ -24,60 +21,60 @@ function patch(t) {
   return t;
 }
 
-self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('install', function () {
+  try { self.skipWaiting(); } catch (e) {}
+});
 
 self.addEventListener('activate', function (e) {
-  e.waitUntil(
-    (self.clients && self.clients.claim ? self.clients.claim() : Promise.resolve())
-      .catch(function(){})
-  );
+  try {
+    e.waitUntil(self.clients.claim());
+  } catch (err) {}
 });
 
 self.addEventListener('fetch', function (e) {
-  var req = e.request;
-  if (!req || req.method !== 'GET') return;
+  try {
+    var req = e.request;
+    if (!req || req.method !== 'GET') return;
 
-  var url;
-  try { url = new URL(req.url); } catch (err) { return; }
-  if (url.origin !== self.location.origin) return;
+    var url = new URL(req.url);
+    if (url.origin !== self.location.origin) return;
 
-  var isHTML = req.mode === 'navigate' ||
-               (req.headers.get('accept') || '').indexOf('text/html') >= 0 ||
-               url.pathname.slice(-5) === '.html';
+    var isHTML = req.mode === 'navigate' ||
+                 (req.headers.get('accept') || '').indexOf('text/html') >= 0 ||
+                 url.pathname.slice(-5) === '.html';
 
-  if (!isHTML) return;
+    if (!isHTML) return;
 
-  e.respondWith(
-    fetch(req, { cache: 'no-store' })
-      .then(function (res) {
-        return res.text().then(function (txt) {
-          var out = patch(txt);
-          /* కాష్ ఐచ్ఛికం — విఫలమైనా సమస్య లేదు */
-          try {
-            caches.open(CACHE).then(function (c) {
-              c.put(HTMLKEY, new Response(out, {
-                headers: { 'Content-Type': 'text/html; charset=utf-8' }
-              }));
-            }).catch(function(){});
-          } catch (err) {}
-          return new Response(out, {
-            status: 200,
-            headers: { 'Content-Type': 'text/html; charset=utf-8' }
+    e.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then(function (res) {
+          return res.text().then(function (txt) {
+            var out = patch(txt);
+            try {
+              caches.open(CACHE).then(function (c) {
+                c.put(HTMLKEY, new Response(out, {
+                  headers: { 'Content-Type': 'text/html; charset=utf-8' }
+                }));
+              }).catch(function () {});
+            } catch (err2) {}
+            return new Response(out, {
+              status: 200,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' }
+            });
           });
-        });
-      })
-      .catch(function () {
-        /* ఆఫ్‌లైన్ — కాష్ నుంచి ప్రయత్నించు */
-        return caches.match(HTMLKEY).then(function (hit) {
-          return hit || new Response(
-            '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-            '<div style="font-family:sans-serif;padding:40px 20px;text-align:center;color:#7a1f1f">' +
-            '<h2>ఇంటర్నెట్ లేదు</h2><p>కనెక్షన్ తనిఖీ చేయండి.</p></div>',
-            { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-          );
-        }).catch(function () {
-          return new Response('Offline', { status: 503 });
-        });
-      })
-  );
+        })
+        .catch(function () {
+          return caches.match(HTMLKEY).then(function (hit) {
+            return hit || new Response(
+              '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+              '<div style="font-family:sans-serif;padding:40px 20px;text-align:center;color:#7a1f1f">' +
+              '<h2>ఇంటర్నెట్ లేదు</h2><p>కనెక్షన్ తనిఖీ చేయండి.</p></div>',
+              { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+            );
+          }).catch(function () {
+            return new Response('Offline', { status: 503 });
+          });
+        })
+    );
+  } catch (err3) {}
 });

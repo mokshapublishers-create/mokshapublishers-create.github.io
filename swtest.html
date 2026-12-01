@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SW Test</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;padding:14px;background:#f7f3ec;color:#2a1a12;line-height:1.55;font-size:14px}
+h1{font-size:18px;color:#7a1f1f;margin:0 0 10px}
+.box{background:#fff;border-radius:11px;padding:13px;margin-bottom:11px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+.row:last-child{border:none}
+.k{font-weight:600;color:#5a4a3a;flex:0 0 42%}
+.v{font-family:ui-monospace,monospace;font-size:11.5px;text-align:right;word-break:break-all;flex:1}
+.ok{color:#0a7d32;font-weight:700}
+.no{color:#b3261e;font-weight:700}
+.warn{color:#a05a00;font-weight:700}
+pre{background:#f5f5f5;padding:9px;border-radius:8px;font-size:11px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0}
+button{width:100%;padding:13px;border:none;border-radius:11px;background:#7a1f1f;color:#fff;font-size:15px;font-weight:700;margin-top:8px}
+h2{font-size:14px;color:#7a1f1f;margin:14px 0 6px}
+</style>
+</head>
+<body>
+<h1>🔧 Service Worker Test</h1>
+
+<div class="box" id="rows"></div>
+
+<h2>📋 వివరమైన లోపం</h2>
+<div class="box"><pre id="log">తనిఖీ చేస్తోంది…</pre></div>
+
+<button onclick="location.reload()">మళ్లీ తనిఖీ</button>
+
+<script>
+var L = [];
+function log(m){ L.push(m); document.getElementById('log').textContent = L.join('\n'); }
+function row(k,v,c){ return '<div class="row"><span class="k">'+k+'</span><span class="v '+(c||'')+'">'+v+'</span></div>'; }
+
+async function main(){
+  var out = [];
+  out.push(row('URL', location.href.length>48 ? location.href.slice(0,48)+'…' : location.href, ''));
+  out.push(row('Origin', location.origin, ''));
+
+  // 1) SW API
+  var hasSW = 'serviceWorker' in navigator;
+  out.push(row('Service Worker API', hasSW?'ఉంది':'లేదు', hasSW?'ok':'no'));
+  log('serviceWorker in navigator: ' + hasSW);
+
+  // 2) sw.js ఫైల్
+  var swStatus = '—', swType = '—';
+  try{
+    var r = await fetch('/sw.js?x='+Date.now(), {cache:'no-store'});
+    swStatus = r.status;
+    swType = r.headers.get('content-type') || '—';
+    var txt = await r.text();
+    log('sw.js → HTTP ' + r.status + ' | Content-Type: ' + swType + ' | ' + txt.length + ' బైట్స్');
+    if (r.status !== 200) log('⚠️ sw.js లోడ్ అవ్వలేదు!');
+    if (!/javascript|ecmascript/i.test(swType)) log('⚠️ Content-Type తప్పు — JavaScript కావాలి');
+    if (txt.indexOf('addEventListener') < 0) log('⚠️ sw.js లో కోడ్ సరిగా లేదు');
+  }catch(e){ swStatus='FAIL'; log('sw.js FETCH లోపం: ' + e); }
+  out.push(row('sw.js', swStatus + ' · ' + (swType.split(';')[0]), swStatus===200?'ok':'no'));
+
+  // 3) రిజిస్ట్రేషన్ ప్రయత్నం
+  var regOk = false, regErr = '';
+  if (hasSW){
+    try{
+      var reg = await navigator.serviceWorker.register('/sw.js', {scope:'/'});
+      regOk = true;
+      log('✅ register() విజయం — scope: ' + reg.scope);
+      log('   active: ' + (reg.active?reg.active.state:'null') + ' | installing: ' + (reg.installing?'yes':'no') + ' | waiting: ' + (reg.waiting?'yes':'no'));
+    }catch(e){
+      regErr = (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : String(e));
+      log('❌ register() విఫలం: ' + regErr);
+    }
+  }
+  out.push(row('register()', regOk?'విజయం':('విఫలం'), regOk?'ok':'no'));
+
+  // 4) నియంత్రణ
+  var ctrl = !!navigator.serviceWorker.controller;
+  out.push(row('నియంత్రణ', ctrl?'అవును':'కాదు', ctrl?'ok':'warn'));
+  log('controller: ' + ctrl);
+
+  // 5) కాష్ API
+  var cacheOk = 'caches' in window;
+  out.push(row('Cache API', cacheOk?'ఉంది':'లేదు', cacheOk?'ok':'warn'));
+  if (cacheOk){
+    try{ var cn = await caches.keys(); log('caches: ' + (cn.length?cn.join(', '):'ఖాళీ')); }catch(e){ log('caches.keys లోపం: '+e); }
+  }
+
+  // 6) Storage quota
+  try{
+    var est = await navigator.storage.estimate();
+    log('storage: ' + Math.round(est.usage/1024) + ' KB / ' + Math.round(est.quota/1024/1024) + ' MB');
+  }catch(e){}
+
+  // 7) Manifest
+  try{
+    var mr = await fetch('/grahavani-manifest.json?x='+Date.now(),{cache:'no-store'});
+    var mj = await mr.json();
+    out.push(row('Manifest', mr.status + ' · ' + (mj.icons?mj.icons.length:0) + ' icons', mr.status===200?'ok':'no'));
+    log('manifest: HTTP ' + mr.status + ' | name=' + mj.name + ' | start=' + mj.start_url);
+  }catch(e){ out.push(row('Manifest','FAIL','no')); log('manifest లోపం: '+e); }
+
+  document.getElementById('rows').innerHTML = out.join('');
+}
+
+// వెర్డిక్ట్
+setTimeout(async function(){
+  var reg = await navigator.serviceWorker.getRegistration().catch(function(){return null;});
+  var v = '';
+  if (!reg) v = '❌ SW రిజిస్టర్ కాలేదు';
+  else if (!reg.active) v = '⏳ SW ఇన్‌స్టాల్ అవుతోంది — 5 సెకన్లు ఆగి రిఫ్రెష్ చేయండి';
+  else v = '✅ SW active — ఇన్‌స్టాల్ సిద్ధం';
+  var d = document.createElement('div');
+  d.style.cssText='background:#fff;border-radius:11px;padding:13px;margin-bottom:11px;font-weight:700;text-align:center;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.08)';
+  d.textContent = v;
+  document.body.insertBefore(d, document.body.children[1]);
+}, 6000);
+
+main();
+</script>
+</body>
+</html>
