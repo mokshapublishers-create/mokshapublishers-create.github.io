@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install Test</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;background:#f7f3ec;color:#2a1a12;line-height:1.6}
+h1{font-size:19px;color:#7a1f1f;margin:0 0 4px}
+.sub{font-size:12px;opacity:.7;margin-bottom:16px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-size:13.5px}
+.row:last-child{border:none}
+.k{font-weight:600;color:#5a4a3a}
+.v{font-family:ui-monospace,monospace;font-size:12px;text-align:right;max-width:55%;word-break:break-all}
+.ok{color:#0a7d32;font-weight:700}
+.no{color:#b3261e;font-weight:700}
+.warn{color:#a05a00;font-weight:700}
+.big{font-size:15px;font-weight:700;padding:12px;border-radius:10px;text-align:center;margin-bottom:12px}
+.b-ok{background:#e6f4ea;color:#0a7d32}
+.b-no{background:#fce8e6;color:#b3261e}
+.b-w{background:#fef7e0;color:#a05a00}
+ul{margin:8px 0 0 18px;padding:0;font-size:13px}
+li{margin:4px 0}
+button{width:100%;padding:14px;border:none;border-radius:12px;background:#7a1f1f;color:#fff;font-size:15px;font-weight:700;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>🔍 Install Test</h1>
+<div class="sub">GRAHA VANI — ఇన్‌స్టాల్ సమస్య తనిఖీ</div>
+
+<div id="verdict" class="big b-w">తనిఖీ చేస్తోంది…</div>
+
+<div class="card" id="rows"></div>
+
+<div class="card">
+  <b style="font-size:14px">📋 పరిష్కారం</b>
+  <ul id="fix"></ul>
+</div>
+
+<button onclick="location.reload()">మళ్లీ తనిఖీ చేయండి</button>
+
+<script>
+var bip = false;
+window.addEventListener('beforeinstallprompt', function(e){ bip = true; window.__bipEvent = e; });
+window.addEventListener('appinstalled', function(){ document.getElementById('verdict').className='big b-ok'; document.getElementById('verdict').textContent='✅ ఇన్‌స్టాల్ అయింది!'; });
+
+function row(k, v, cls){
+  return '<div class="row"><span class="k">'+k+'</span><span class="v '+(cls||'')+'">'+v+'</span></div>';
+}
+
+async function run(){
+  var out = [];
+  var problems = [];
+  var ua = navigator.userAgent;
+
+  // 1) బ్రౌజర్
+  var isChrome = /Chrome\//.test(ua) && !/Edg|OPR/.test(ua);
+  var isBeta = /Chrome\/[\d.]+/.test(ua) && /Beta/.test(ua);
+  var chromeVer = (ua.match(/Chrome\/([\d.]+)/)||[])[1] || '—';
+  out.push(row('బ్రౌజర్', isBeta ? 'Chrome Beta '+chromeVer : (isChrome ? 'Chrome '+chromeVer : 'Chrome కాదు'), isChrome && !isBeta ? 'ok' : 'warn'));
+  if (isBeta) problems.push('Chrome <b>Beta</b> వాడుతున్నారు — స్థిరమైన Chrome వాడండి');
+
+  // 2) HTTPS
+  var https = location.protocol === 'https:' || location.hostname === 'localhost';
+  out.push(row('HTTPS', https ? 'అవును' : 'కాదు', https ? 'ok' : 'no'));
+  if (!https) problems.push('HTTPS అవసరం');
+
+  // 3) Service Worker
+  var swReg = null, swState = 'లేదు', swErr = '';
+  try{
+    swReg = await navigator.serviceWorker.getRegistration();
+    if (swReg){
+      if (swReg.active) swState = 'active (' + swReg.active.state + ')';
+      else if (swReg.installing) swState = 'installing';
+      else if (swReg.waiting) swState = 'waiting';
+      else swState = 'అస్పష్టం';
+    }
+  }catch(e){ swErr = String(e).slice(0,60); }
+  out.push(row('Service Worker', swState + (swErr?' '+swErr:''), swReg && swReg.active ? 'ok' : 'no'));
+  if (!swReg || !swReg.active) problems.push('Service Worker active కాదు — ఇన్‌స్టాల్ కుదరదు');
+
+  // 4) Controller
+  var ctrl = !!navigator.serviceWorker.controller;
+  out.push(row('SW నియంత్రణ', ctrl ? 'అవును' : 'కాదు', ctrl ? 'ok' : 'warn'));
+
+  // 5) Manifest
+  var mfOk = false, mfName = '—', mfErr = '';
+  try{
+    var r = await fetch('/grahavani-manifest.json?x=' + Date.now(), {cache:'no-store'});
+    var j = await r.json();
+    mfOk = true;
+    mfName = (j.name || j.short_name || '—') + ' · icons ' + (j.icons?j.icons.length:0);
+    window.__mf = j;
+  }catch(e){ mfErr = String(e).slice(0,50); }
+  out.push(row('Manifest', mfOk ? mfName : 'లోడ్ కాలేదు '+mfErr, mfOk ? 'ok' : 'no'));
+  if (!mfOk) problems.push('Manifest లోడ్ కావడం లేదు');
+
+  // 6) beforeinstallprompt
+  out.push(row('Install prompt', bip ? 'వచ్చింది ✓' : 'రాలేదు', bip ? 'ok' : 'no'));
+  if (!bip) problems.push('Chrome <b>install prompt</b> ఇవ్వడం లేదు');
+
+  // 7) Display mode
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  out.push(row('Display mode', standalone ? 'standalone (ఇన్‌స్టాల్)' : 'browser', standalone ? 'ok' : ''));
+  if (standalone) problems.push('యాప్ <b>ఇప్పటికే ఇన్‌స్టాల్</b> అయింది');
+
+  // 7b) Manifest icons
+  try{
+    if (window.__mf && window.__mf.icons){
+      var has192 = window.__mf.icons.some(function(i){ return (i.sizes||'').indexOf('192')>=0; });
+      var has512 = window.__mf.icons.some(function(i){ return (i.sizes||'').indexOf('512')>=0; });
+      out.push(row('Icons 192/512', (has192?'192 ✓ ':'192 ✗ ') + (has512?'512 ✓':'512 ✗'), (has192&&has512)?'ok':'no'));
+      if(!has192||!has512) problems.push('Manifest లో 192/512 ఐకాన్లు లేవు');
+    }
+  }catch(e){}
+
+  // 7c) start_url
+  try{
+    if (window.__mf && window.__mf.start_url){
+      out.push(row('start_url', window.__mf.start_url, 'ok'));
+    }
+  }catch(e){}
+
+  // 8) Engagement time
+  out.push(row('పేజీలో సమయం', Math.round(performance.now()/1000) + ' సెకను', performance.now() > 30000 ? 'ok' : 'warn'));
+
+  // 9) localStorage flag
+  var flag = '—';
+  try{ flag = localStorage.getItem('gv_installed') === '1' ? 'ఇన్‌స్టాల్ (గుర్తు)' : 'లేదు'; }catch(e){}
+  out.push(row('ఇన్‌స్టాల్ గుర్తు', flag, ''));
+
+  document.getElementById('rows').innerHTML = out.join('');
+
+  // తీర్పు
+  var v = document.getElementById('verdict');
+  var fix = document.getElementById('fix');
+  if (standalone){
+    v.className='big b-ok'; v.textContent='✅ యాప్ ఇప్పటికే ఇన్‌స్టాల్ అయింది';
+    fix.innerHTML = '<li>హోమ్ స్క్రీన్ లో GRAHA VANI ఐకాన్ చూడండి</li><li>అక్కడే తెరవండి</li>';
+  } else if (bip){
+    v.className='big b-ok'; v.textContent='✅ ఇన్‌స్టాల్ సిద్ధం — బటన్ నొక్కండి';
+    fix.innerHTML = '<li>కింద "ఇన్‌స్టాల్" నొక్కండి</li><li>Chrome డైలాగ్ వస్తుంది → Install</li>';
+    var b = document.createElement('button');
+    b.textContent = '⬇ ఇప్పుడు ఇన్‌స్టాల్ చేయండి';
+    b.onclick = function(){ try{ window.__bipEvent.prompt(); }catch(e){} };
+    fix.parentNode.appendChild(b);
+  } else {
+    v.className='big b-no'; v.textContent='❌ Chrome ఇన్‌స్టాల్ ఆఫర్ చేయడం లేదు';
+    var html = '';
+    if (problems.length) html += problems.map(function(p){ return '<li>'+p+'</li>'; }).join('');
+    html += '<li><b>పరిష్కారం:</b> స్థిరమైన Chrome వాడండి (Beta కాదు)</li>';
+    html += '<li>లేదా <b>vivo Browser</b> లో తెరవండి → మెనూ → Add to Home screen</li>';
+    html += '<li>లేదా యాప్‌ను 60 సెకన్లు వాడి, మళ్లీ చెక్ చేయండి</li>';
+    fix.innerHTML = html;
+  }
+}
+run();
+setTimeout(function(){ run(); }, 3000);
+setTimeout(function(){ run(); }, 8000);
+</script>
+</body>
+</html>
