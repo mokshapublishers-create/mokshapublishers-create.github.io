@@ -9040,11 +9040,27 @@ function gvRatePrompt(){
           '<button class="no" id="gvNo" aria-label="close">×</button>'+
         '</div>'+
         '<div class="hint">ఉచితం · ప్రకటనలు లేవు</div>'+
-        '<div class="help" id="gvHelp"><b style="font-size:12.5px">ఇలా ఇన్‌స్టాల్ చేయండి:</b><br>'+
-          '1. Chrome పైన కుడివైపు <b>⋮</b> నొక్కండి<br>'+
-          '2. <b>"Install app"</b> లేదా <b>"Add to Home screen"</b> నొక్కండి<br>'+
-          '3. <b>"Install"</b> నొక్కండి</div>'+
-      '</div></div>';
+        '<div class="help" id="gvHelp">'+
+          '<div id="gvHelpAndroid">'+
+            '<b style="font-size:12.5px">Android — ఇలా ఇన్‌స్టాల్ చేయండి:</b><br>'+
+            '<b>1.</b> Chrome పైన కుడివైపు <b>⋮</b> నొక్కండి<br>'+
+            '<b>2.</b> <b>"Install app"</b> లేదా <b>"Add to Home screen"</b> నొక్కండి<br>'+
+            '<b>3.</b> <b>"Install"</b> నొక్కండి<br>'+
+            '<span style="opacity:.8;font-size:11px;display:block;margin-top:6px">'+
+              '⊕ ఐకాన్ చిరునామా బార్ లో కూడా ఉండవచ్చు — దాన్ని నొక్కండి.'+
+            '</span>'+
+          '</div>'+
+          '<div id="gvHelpIos" style="display:none">'+
+            '<b style="font-size:12.5px">iPhone / iPad — ఇలా ఇన్‌స్టాల్ చేయండి:</b><br>'+
+            '<b>1.</b> Safari లో ఈ పేజీ తెరవండి (Chrome లో కుదరదు)<br>'+
+            '<b>2.</b> కింద మధ్యలో <b>Share</b> ఐకాన్ (□↑) నొక్కండి<br>'+
+            '<b>3.</b> కిందికి స్క్రోల్ → <b>"Add to Home Screen"</b> నొక్కండి<br>'+
+            '<b>4.</b> పైన కుడివైపు <b>"Add"</b> నొక్కండి<br>'+
+            '<span style="opacity:.8;font-size:11px;display:block;margin-top:6px">'+
+              '⚠️ Apple నియమం వల్ల iOS లో ఒక క్లిక్ ఇన్‌స్టాల్ సాధ్యం కాదు.'+
+            '</span>'+
+          '</div>'+
+        '</div></div>';
     document.body.appendChild(host);
 
     root.querySelector('#gvNo').addEventListener('click', function(){
@@ -9069,7 +9085,19 @@ function gvRatePrompt(){
         delete btn.dataset.busy;
         btn.innerHTML = 'ఇన్‌స్టాల్<span class="arw">›</span>';
         var h = root.querySelector('#gvHelp');
-        h.style.display = h.style.display === 'block' ? 'none' : 'block';
+        var showIt = h.style.display !== 'block';
+        /* ప్లాట్‌ఫారమ్ ప్రకారం సరైన సూచనలు */
+        try{
+          var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          var aEl = root.querySelector('#gvHelpAndroid');
+          var iEl = root.querySelector('#gvHelpIos');
+          if (aEl && iEl){
+            aEl.style.display = isIOS ? 'none' : 'block';
+            iEl.style.display = isIOS ? 'block' : 'none';
+          }
+        }catch(e){}
+        h.style.display = showIt ? 'block' : 'none';
       }
 
       if (deferredPrompt) { doPrompt(); return; }
@@ -9080,7 +9108,7 @@ function gvRatePrompt(){
       var t = setInterval(function(){
         waited += 250;
         if (deferredPrompt){ clearInterval(t); delete btn.dataset.busy; doPrompt(); return; }
-        if (waited >= 3500){ clearInterval(t); fallback(); }
+        if (waited >= 12000){ clearInterval(t); fallback(); }
       }, 250);
     });
   }
@@ -9091,16 +9119,24 @@ function gvRatePrompt(){
     show();
   });
 
+  /* యాప్ ఇప్పటికే ఇన్‌స్టాల్ అయిందా? */
+  function isInstalled(){
+    try{
+      if (window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+      if (window.navigator.standalone) return true;
+    }catch(e){}
+    return false;
+  }
+
   function boot(){
     if (isFile) return;
     var skipped = 0;
     try{ skipped = parseInt(localStorage.getItem('gv_inst_skip')||'0',10); }catch(e){}
     var recent = skipped && (Date.now()-skipped < 86400000);
-    var standalone = false;
-    try{ standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone; }catch(e){}
     var installed = false;
     try{ installed = localStorage.getItem('gv_installed') === '1'; }catch(e){}
-    if (recent || standalone || installed) return;
+    if (recent || isInstalled() || installed) return;
 
     setTimeout(show, 600);
   }
