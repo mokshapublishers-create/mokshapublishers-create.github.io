@@ -9119,8 +9119,9 @@ function gvRatePrompt(){
     });
   }
 
+  /* ★ preventDefault() పిలవము — Chrome తన స్వంత ఇన్‌స్టాల్ బార్ చూపించనివ్వు.
+     అది అత్యంత నమ్మకమైన మార్గం. మన బార్ అదనంగా ఉంటుంది. */
   window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault();
     deferredPrompt = e;
     show();
   });

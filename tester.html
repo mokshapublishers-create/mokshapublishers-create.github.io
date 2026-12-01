@@ -9121,8 +9121,8 @@ function gvRatePrompt(){
     });
   }
 
+  /* ★ preventDefault() పిలవము — Chrome తన స్వంత ఇన్‌స్టాల్ బార్ చూపించనివ్వు. */
   window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault();
     deferredPrompt = e;
     show();
   });
