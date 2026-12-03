@@ -1,7 +1,7 @@
-/* GRAHA VANI — Service Worker v13 (కనిష్ఠ, సురక్షితం) */
-var CACHE   = 'gv-v13';
-var HTMLKEY = 'gv-html-v13';
-var BUILD   = '2026-12-03-h';
+/* GRAHA VANI — Service Worker v12 (కనిష్ఠ, సురక్షితం) */
+var CACHE   = 'gv-v12';
+var HTMLKEY = 'gv-html-v12';
+var BUILD   = '2026-12-01-f';
 
 var FB_JS = '<script>window.__GV_FB_CFG={projectId:"graha-vani",apiKey:"AIzaSyBWCizhw8_9YC4_d-NhdkCJdJ05Bn8YjAs",authDomain:"graha-vani.firebaseapp.com",appId:"1:38369027424:web:61645a133f2a7b40852a05",measurementId:"G-FV4JEG49RC"};<\/script>';
 
@@ -27,18 +27,8 @@ self.addEventListener('install', function () {
 
 self.addEventListener('activate', function (e) {
   try {
-    e.waitUntil(
-      caches.keys().then(function (keys) {
-        return Promise.all(keys.map(function (k) {
-          /* పాత వెర్షన్ కాష్‌లు అన్నీ తీసేయి — పాత HTML ఇక చూపబడదు */
-          if (k !== CACHE) { try { return caches.delete(k); } catch (e2) { return null; } }
-          return null;
-        }));
-      }).then(function () { return self.clients.claim(); })
-    );
-  } catch (err) {
-    try { e.waitUntil(self.clients.claim()); } catch (err2) {}
-  }
+    e.waitUntil(self.clients.claim());
+  } catch (err) {}
 });
 
 self.addEventListener('fetch', function (e) {
