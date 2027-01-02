@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>గోప్యతా విధానం — GRAHA VANI</title>
+<style>
+  body{margin:0;background:#1b0f0c;color:#fdf3e7;font-family:'Noto Sans Telugu','Noto Sans',system-ui,sans-serif;line-height:1.65}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+  h1{font-size:24px;color:#ffc93c;margin:0 0 4px}
+  h2{font-size:17px;color:#ff9933;margin:26px 0 6px}
+  p,li{font-size:14.5px}
+  .muted{color:#d3b39a;font-size:13px}
+  a{color:#ffc93c}
+  hr{border:0;border-top:1px solid #5b3320;margin:26px 0}
+  ul{padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>GRAHA VANI — గోప్యతా విధానం</h1>
+<div class="muted">చివరి నవీకరణ: 2 జనవరి 2027 · వెర్షన్ 1.2.0 · డెవలపర్: కరింబేడి మహేష్ (తిరుపతి, ఆంధ్రప్రదేశ్)</div>
+
+<h2>1. పరిచయం</h2>
+<p>GRAHA VANI ఒక తెలుగు జ్యోతిష్య యాప్. ఈ గోప్యతా విధానం యాప్ మీ సమాచారాన్ని ఎలా నిర్వహిస్తుందో, ఏమి సేకరిస్తుందో, ఏమి సేకరించదో వివరిస్తుంది.</p>
+<p>మా సూత్రం ఒక్కటే — మీ జన్మ వివరాలు, జాతకం మీ ఫోన్‌లోనే ఉంటాయి. మాకు స్వంత సర్వర్ లేదు. యాప్ ఉపయోగించే బయటి సేవలు Google Firebase మరియు Google AdMob మాత్రమే.</p>
+
+<h2>2. ఖాతా అవసరం లేదు</h2>
+<p>యాప్‌ను ఉపయోగించడానికి ఖాతా తెరవాల్సిన అవసరం లేదు. సైన్-ఇన్, రిజిస్ట్రేషన్, పాస్‌వర్డ్, ఫోన్ నంబర్ లేదా ఈమెయిల్ ధృవీకరణ ఏదీ లేదు. యాప్ తెరిచిన వెంటనే 22 విభాగాలు అందుబాటులో ఉంటాయి.</p>
+
+<h2>3. మేము సేకరించే సమాచారం</h2>
+<p>యాప్‌లో మీరు స్వయంగా ఇచ్చే వివరాలు మాత్రమే — పేరు, పుట్టిన తేదీ, సమయం, స్థలం, దేశం, టైమ్ జోన్, అయనాంశం, చక్ర శైలి (జాతకం లెక్కల కోసం).</p>
+<p>ఇవి మీ ఫోన్ లోని యాప్ నిల్వ (local storage) లో ఉంటాయి. క్లౌడ్ బ్యాకప్ కోసం అవే వివరాలు Google Firebase (Cloud Firestore) లో <b>users/{uid}</b> అనే డాక్యుమెంట్‌లో నిల్వ అవుతాయి. ఆ uid ఒక యాదృచ్ఛిక (anonymous) గుర్తింపు మాత్రమే — దానికి మీ పేరు, ఈమెయిల్, ఫోన్ నంబర్ ఏదీ జోడించబడదు.</p>
+<p>యాప్ వాడకం గణాంకాలు (ఏ విభాగం తెరిచారు వంటి సంఘటనలు) <b>analytics</b> కలెక్షన్‌లో, మీరు ఐచ్ఛికంగా పంపే ఫీడ్‌బ్యాక్ <b>feedback</b> కలెక్షన్‌లో నిల్వ అవుతాయి.</p>
+
+<h2>4. మేము సేకరించని సమాచారం</h2>
+<p>మీ ఈమెయిల్, ఫోన్ నంబర్, చిరునామా, సంప్రదింపు జాబితా, SMS, కాల్ లాగ్‌లు, ఖచ్చితమైన GPS లొకేషన్ — ఏవీ యాప్ సేకరించదు. యాప్‌లో స్థలం పేరు మీరు టైప్ చేసి వెతుకుతారు — ఆ శోధన యాప్‌లోనే ఉన్న OpenStreetMap డేటా నుంచి జరుగుతుంది, ఇంటర్నెట్‌కు పంపబడదు.</p>
+
+<h2>5. ఇంటర్నెట్ అనుమతి — ఎందుకు</h2>
+<p>యాప్‌లోని జాతకం, పంచాంగం, ముహూర్తం, గోచారం, గ్రహ బలం, యోగాలు-దోషాలు, పొంతనం, సంఖ్యా శాస్త్రం — ఇవన్నీ పూర్తిగా మీ ఫోన్‌లోనే లెక్కించబడతాయి. ఇంటర్నెట్ అవసరం లేదు.</p>
+<p>ఇంటర్నెట్ ఈ పనులకే ఉపయోగించబడుతుంది: (1) క్లౌడ్ బ్యాకప్ (Firebase), (2) యాప్ వాడకం గణాంకాలు, (3) మీరు పంపే ఫీడ్‌బ్యాక్, (4) ప్రకటనలు (Google AdMob).</p>
+
+<h2>6. కెమెరా — ముఖ పరీక్ష · హస్త రేఖలు</h2>
+<p>ముఖ పరీక్ష మరియు హస్త రేఖలు విభాగాల్లో మీరు "కెమెరా తెరవండి" నొక్కినప్పుడు మాత్రమే కెమెరా ఉపయోగించబడుతుంది. తీసుకున్న ఫోటో మీ పరికరంలోనే ఉంటుంది — అది అప్‌లోడ్ చేయబడదు, ఎవరికీ పంపబడదు, నిల్వ చేయబడదు.</p>
+
+<h2>7. ఫీడ్‌బ్యాక్</h2>
+<p>ఫీడ్‌బ్యాక్ పూర్తిగా ఐచ్ఛికం. మీరు సందేశం రాసి "పంపండి" నొక్కినప్పుడు మాత్రమే అది Google Firestore లోని feedback కలెక్షన్‌కు పంపబడుతుంది. దాన్ని యాప్ మెరుగుపరచడానికి మాత్రమే వాడుతాము.</p>
+
+<h2>8. ప్రకటనలు (Google AdMob)</h2>
+<p>యాప్‌లో Google AdMob ప్రకటనలు ఉన్నాయి — బ్యానర్ (స్క్రీన్ కింద), నేటివ్ కార్డ్, ఇంటర్‌స్టిషియల్ (ఫలితం తర్వాత), రివార్డెడ్ వీడియో (బోనస్ కంటెంట్ తెరవడానికి).</p>
+<p>ప్రకటనలను సరిపోయేలా చూపడానికి AdMob పరికరం యొక్క Advertising ID, ఫోన్ మోడల్, Android వెర్షన్, దేశం వంటి పరిమిత సాంకేతిక సమాచారాన్ని ఉపయోగించుకోవచ్చు. మీ జన్మ వివరాలు, జాతకం, ఫలితాలు, ఫోటోలు — ఏవీ AdMob కి పంపబడవు. మీరు ఫోన్ Settings → Google → Ads లో Advertising ID ని రీసెట్ లేదా తొలగించవచ్చు.</p>
+
+<h2>9. మూడవ పక్ష సేవలు</h2>
+<p><b>Google Firebase (Cloud Firestore · Authentication)</b> — క్లౌడ్ బ్యాకప్, ఫీడ్‌బ్యాక్, గణాంకాలు. డేటాబేస్ asia-south1 (ముంబై, భారతదేశం) ప్రాంతంలో ఉంది; రవాణా HTTPS ద్వారా గుప్తీకరించబడుతుంది. Google గోప్యతా విధానం వర్తిస్తుంది.</p>
+<p><b>Google AdMob</b> — ప్రకటనలు. Google గోప్యతా విధానం వర్తిస్తుంది.</p>
+<p><b>Google Play</b> — యాప్ పంపిణీ, ఇన్‌స్టాల్ గణాంకాలు (అది మా నియంత్రణలో ఉండదు).</p>
+
+<h2>10. డేటా భద్రత</h2>
+<p>Firebase తో జరిగే సంభాషణ HTTPS ద్వారా గుప్తీకరించబడుతుంది. మా సర్వర్లు లేవు — డేటా Google Firebase లో ఉంటుంది. Firestore నియమాల ప్రకారం ఒకరి డేటాను మరొకరు చదవలేరు.</p>
+
+<h2>11. డేటా నిల్వ · తొలగింపు</h2>
+<p>మీ పరికరంలోని వివరాలు: Settings → Apps → GRAHA VANI → Storage → Clear data నొక్కగానే పోతాయి. క్లౌడ్ బ్యాకప్, గణాంకాలు, ఫీడ్‌బ్యాక్ తొలగించాలంటే <a href="delete-data.html">డేటా తొలగింపు పేజీ</a> లో చెప్పిన దశలు పాటించండి — 7 పని దినాల్లో తొలగిస్తాము.</p>
+
+<h2>12. మీ హక్కులు</h2>
+<ul>
+  <li>మీ డేటా ఏమి ఉందో తెలుసుకోవచ్చు</li>
+  <li>తప్పు ఉంటే సరిచేయించుకోవచ్చు</li>
+  <li>పూర్తిగా తొలగించమని అడగవచ్చు</li>
+  <li>ప్రకటనల వ్యక్తిగతీకరణ నుంచి తప్పించుకోవచ్చు (Settings → Google → Ads)</li>
+</ul>
+
+<h2>13. పిల్లలు</h2>
+<p>యాప్ 13 ఏళ్ల లోపు పిల్లల కోసం ప్రత్యేకంగా రూపొందించబడలేదు. పిల్లలు ఈ యాప్‌ను తల్లిదండ్రుల పర్యవేక్షణలో వాడాలి.</p>
+
+<h2>14. మార్పులు</h2>
+<p>ఈ విధానం మారితే ఈ పేజీలో కొత్త తేదీతో ప్రచురిస్తాము.</p>
+
+<h2>15. సంప్రదింపు</h2>
+<p>డెవలపర్: కరింబేడి మహేష్ · తిరుపతి, ఆంధ్రప్రదేశ్, భారతదేశం<br>
+ఈమెయిల్: <a href="mailto:karimbetimahesh@gmail.com">karimbetimahesh@gmail.com</a></p>
+
+<hr>
+
+<h1>GRAHA VANI — Privacy Policy (English)</h1>
+<div class="muted">Last updated: 2 January 2027 · Version 1.2.0 · Developer: Karimbedi Mahesh, Tirupati, Andhra Pradesh, India</div>
+
+<h2>1. Introduction</h2>
+<p>GRAHA VANI is a Telugu astrology app. This policy explains what the app does with your information. Our principle: your birth details and horoscope stay on your phone. We have no server of our own. The only third-party services are Google Firebase and Google AdMob.</p>
+
+<h2>2. No account</h2>
+<p>There is no sign-in, registration, password, phone or email verification. All 22 sections are available as soon as the app opens.</p>
+
+<h2>3. Data we collect</h2>
+<p>Only what you enter yourself: name, date of birth, time, place, country, time zone, ayanamsa, chart style (for horoscope calculations). These are stored in the app's local storage on your device and, for cloud backup, in Google Cloud Firestore under <b>users/{uid}</b> — where uid is a random anonymous ID with no name, email or phone attached. App usage events go to the <b>analytics</b> collection; optional feedback goes to <b>feedback</b>.</p>
+
+<h2>4. Data we do not collect</h2>
+<p>Email, phone number, address, contacts, SMS, call logs, precise GPS location — none are collected. Place search runs on the bundled OpenStreetMap dataset on the device.</p>
+
+<h2>5. Internet permission</h2>
+<p>All calculations run offline on the device. Internet is used only for cloud backup, usage analytics, feedback and ads (Google AdMob).</p>
+
+<h2>6. Camera</h2>
+<p>Used only in the Face reading and Palm reading sections when you tap "open camera". The photo stays on the device — it is never uploaded or stored.</p>
+
+<h2>7. Feedback</h2>
+<p>Optional. Sent to the Firestore feedback collection only when you press send.</p>
+
+<h2>8. Ads (Google AdMob)</h2>
+<p>The app shows Google AdMob ads — banner, native card, interstitial (after a result) and rewarded video (to unlock bonus content). AdMob may use the Advertising ID, device model, Android version and country. Your birth details, horoscope, results and photos are never sent to AdMob. You can reset or delete your Advertising ID in Settings → Google → Ads.</p>
+
+<h2>9. Third parties</h2>
+<p>Google Firebase (Cloud Firestore, Authentication) — cloud backup, feedback, analytics. The database is in asia-south1 (Mumbai, India); traffic is encrypted over HTTPS. Google AdMob — ads. Google Play — distribution.</p>
+
+<h2>10. Security</h2>
+<p>All Firebase traffic is encrypted with HTTPS. We have no servers; data lives in Google Firebase and Firestore rules stop one user reading another's data.</p>
+
+<h2>11. Retention and deletion</h2>
+<p>Device data is erased with Settings → Apps → GRAHA VANI → Storage → Clear data. To delete cloud backup, analytics or feedback, follow the steps on the <a href="delete-data.html">data deletion page</a> — we delete within 7 business days.</p>
+
+<h2>12. Your rights</h2>
+<p>You may ask what data we hold, correct it, delete it, or opt out of ad personalisation.</p>
+
+<h2>13. Children</h2>
+<p>The app is not directed at children under 13; children should use it with a parent's supervision.</p>
+
+<h2>14. Changes</h2>
+<p>Any change to this policy will be published on this page with a new date.</p>
+
+<h2>15. Contact</h2>
+<p>Developer: Karimbedi Mahesh, Tirupati, Andhra Pradesh, India · <a href="mailto:karimbetimahesh@gmail.com">karimbetimahesh@gmail.com</a></p>
+
+</div>
+</body>
+</html>

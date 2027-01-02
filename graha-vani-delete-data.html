@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRAHA VANI — డేటా తొలగింపు అభ్యర్థన | Data Deletion</title>
+<style>
+  body{margin:0;background:#1b0f0c;color:#fdf3e7;font-family:'Noto Sans Telugu','Noto Sans',system-ui,sans-serif;line-height:1.65}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+  h1{font-size:24px;color:#ffc93c;margin:0 0 4px}
+  h2{font-size:17px;color:#ff9933;margin:26px 0 6px}
+  h3{font-size:15px;color:#ffc93c;margin:18px 0 4px}
+  p,li,td,th{font-size:14.5px}
+  .muted{color:#d3b39a;font-size:13px}
+  a{color:#ffc93c}
+  hr{border:0;border-top:1px solid #5b3320;margin:26px 0}
+  table{width:100%;border-collapse:collapse;margin:8px 0}
+  th,td{border:1px solid #5b3320;padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#3a2114;color:#ffc93c;font-size:13px}
+  ul{padding-left:20px}
+  code{background:#2c1811;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>GRAHA VANI — డేటా తొలగింపు అభ్యర్థన</h1>
+<div class="muted">డెవలపర్: కరింబేడి మహేష్ · ప్యాకేజీ: com.mokshpublishers.grahavani · చివరి నవీకరణ: 2 జనవరి 2027</div>
+
+<h2>1. సారాంశం</h2>
+<p>GRAHA VANI మీ జన్మ వివరాలు, జాతకం, పేరు వంటివి మీ ఫోన్‌లోనే ఉంచుతుంది. అయితే క్లౌడ్ బ్యాకప్ (Google Firebase), యాప్ వాడకం గణాంకాలు మరియు ప్రకటనలు (Google AdMob) కోసం పరిమిత డేటా Google కి పంపబడుతుంది. ఆ డేటాను తొలగించాలంటే కింది దశలు పాటించండి.</p>
+
+<h2>2. తొలగింపు ఎలా అడగాలి — దశలు</h2>
+<h3>దశ 1 — ఈమెయిల్ పంపండి</h3>
+<p>ఈ చిరునామాకు ఈమెయిల్ చేయండి: <a href="mailto:karimbetimahesh@gmail.com">karimbetimahesh@gmail.com</a></p>
+<p>విషయం (Subject): <code>GRAHA VANI — Data deletion request</code></p>
+
+<h3>దశ 2 — ఈమెయిల్ లో ఇవి రాయండి</h3>
+<ul>
+  <li>మీరు యాప్‌ను ఏ పరికరంలో వాడారు (ఉదా: Redmi Note 12)</li>
+  <li>యాప్ ఇన్‌స్టాల్ చేసిన సుమారు తేదీ</li>
+  <li>మీరు తొలగించాలనుకునే డేటా (అన్నీ లేదా కొన్ని)</li>
+</ul>
+
+<h3>దశ 3 — మేము ధృవీకరిస్తాము</h3>
+<p>గుర్తింపు నిర్ధారణ కోసం మేము ఒకసారి ఈమెయిల్ చేయవచ్చు. అభ్యర్థన అందిన <b>7 పని దినాల్లో</b> డేటా తొలగించి, నిర్ధారణ ఈమెయిల్ పంపుతాము.</p>
+
+<p><b>వేగవంతమైన మార్గం (ఫోన్‌లోని డేటా):</b> Settings → Apps → GRAHA VANI → Storage → <b>Clear data</b> నొక్కండి. ఇది మీ పరికరంలో నిల్వ ఉన్న జన్మ వివరాలు, సేవ్ చేసిన ఎంట్రీలు, రిమైండర్లు, ఎంపికలను వెంటనే తొలగిస్తుంది.</p>
+
+<h2>3. ఏ డేటా తొలగించబడుతుంది</h2>
+<table>
+  <tr><th>డేటా రకం</th><th>ఎక్కడ ఉంది</th><th>తొలగింపు</th></tr>
+  <tr><td>పేరు, జన్మ తేదీ, సమయం, స్థలం, టైమ్ జోన్ (జాతకం వివరాలు)</td><td>మీ ఫోన్‌లో (local storage) + క్లౌడ్ బ్యాకప్ Firestore <code>users/{uid}</code></td><td>Clear data తో వెంటనే · క్లౌడ్ కాపీ ఈమెయిల్ అభ్యర్థనపై 7 రోజుల్లో</td></tr>
+  <tr><td>సేవ్ చేసిన రిమైండర్లు, ఎంపికలు</td><td>మీ ఫోన్‌లో మాత్రమే</td><td>Clear data తో వెంటనే</td></tr>
+  <tr><td>యాప్ వాడకం గణాంకాలు (Firestore <code>analytics</code>)</td><td>Google సర్వర్</td><td>ఈమెయిల్ అభ్యర్థనపై 7 రోజుల్లో</td></tr>
+  <tr><td>ఫీడ్‌బ్యాక్ సందేశాలు (Firestore <code>feedback</code>)</td><td>Google సర్వర్</td><td>ఈమెయిల్ అభ్యర్థనపై 7 రోజుల్లో</td></tr>
+  <tr><td>ప్రకటన ID (Google AdMob)</td><td>Google సర్వర్</td><td>ఈమెయిల్ అభ్యర్థనపై 7 రోజుల్లో లేదా ఫోన్ Settings → Google → Ads లో రీసెట్</td></tr>
+  <tr><td>కెమెరాతో తీసిన ఫోటో (ముఖ/హస్త పరీక్ష)</td><td>మీ ఫోన్‌లో తాత్కాలికంగా మాత్రమే — ఎక్కడా నిల్వ ఉండదు</td><td>వెంటనే తొలగిపోతుంది</td></tr>
+</table>
+
+<h2>4. ఏ డేటా ఉంచబడుతుంది, ఎంత కాలం</h2>
+<ul>
+  <li>యాప్‌లోని వివరాలు: మీ ఫోన్‌లో మాత్రమే — మీరు తొలగించే వరకు.</li>
+  <li>క్లౌడ్ బ్యాకప్, గణాంకాలు, ఫీడ్‌బ్యాక్: తొలగింపు అభ్యర్థన అందిన 7 పని దినాల్లో తొలగించబడతాయి.</li>
+  <li>యాడ్ డేటా: Google తమ నిల్వ విధానం ప్రకారం (సాధారణంగా 14 నెలల వరకు).</li>
+  <li>ఈమెయిల్ సంభాషణ: మద్దతు కోసం 6 నెలలు ఉంచి, తర్వాత తొలగిస్తాము.</li>
+  <li>చట్టపరమైన బాధ్యతలకు అవసరమైన సమాచారం మాత్రమే చట్టం కోరిన కాలం ఉంచబడుతుంది.</li>
+</ul>
+
+<h2>5. మీ హక్కులు</h2>
+<ul>
+  <li>మీ డేటా ఏమి ఉందో తెలుసుకోవచ్చు</li>
+  <li>తప్పు ఉంటే సరిచేయించుకోవచ్చు</li>
+  <li>పూర్తిగా తొలగించమని అడగవచ్చు</li>
+  <li>యాడ్ టార్గెటింగ్ నుంచి తప్పించుకోవచ్చు (Settings → Google → Ads → Delete advertising ID)</li>
+</ul>
+<p>అభ్యర్థనను తిరస్కరిస్తే, కారణం రాసి 7 రోజుల్లో తెలియజేస్తాము. సమాధానం నచ్చకపోతే భారత డేటా రక్షణ చట్టం (DPDP Act 2023) ప్రకారం ఫిర్యాదు చేయవచ్చు.</p>
+
+<h2>6. సంప్రదింపు</h2>
+<p>డెవలపర్: కరింబేడి మహేష్ · తిరుపతి, ఆంధ్రప్రదేశ్<br>
+ఈమెయిల్: <a href="mailto:karimbetimahesh@gmail.com">karimbetimahesh@gmail.com</a> · సమాధాన సమయం: సాధారణంగా 7 పని దినాలు<br>
+గోప్యతా విధానం: <a href="privacy.html">privacy.html</a></p>
+
+<hr>
+
+<h1>GRAHA VANI — Data Deletion Request (English)</h1>
+<div class="muted">Developer: Karimbedi Mahesh · Package: com.mokshpublishers.grahavani · Last updated: 2 January 2027</div>
+
+<h2>How to request deletion</h2>
+<ol>
+  <li>Email <a href="mailto:karimbetimahesh@gmail.com">karimbetimahesh@gmail.com</a> with the subject <code>GRAHA VANI — Data deletion request</code>.</li>
+  <li>Mention your device model, approximate install date, and whether you want all or some data deleted.</li>
+  <li>We may ask one verification question. We delete within 7 business days and confirm by email.</li>
+</ol>
+<p><b>Fastest option for device data:</b> Settings → Apps → GRAHA VANI → Storage → <b>Clear data</b> erases your birth details, saved entries, reminders and preferences on the device immediately.</p>
+
+<h2>What is deleted</h2>
+<ul>
+  <li>On the device: name, birth date/time/place, time zone, reminders, preferences — erased instantly with Clear data.</li>
+  <li>Cloud backup (Firestore <code>users/{uid}</code>): deleted within 7 business days of your email request.</li>
+  <li>Usage analytics (Firestore <code>analytics</code>) and feedback (Firestore <code>feedback</code>): deleted within 7 business days.</li>
+  <li>Advertising ID (Google AdMob): deleted within 7 business days, or reset it yourself in Settings → Google → Ads.</li>
+  <li>Camera photos (face / palm reading): processed on the device only and never stored.</li>
+</ul>
+
+<h2>What is kept, and for how long</h2>
+<ul>
+  <li>Device data: kept only until you clear it.</li>
+  <li>Cloud backup, analytics and feedback: deleted within 7 business days of the request.</li>
+  <li>Ads data: retained under Google's own policy (typically up to 14 months).</li>
+  <li>Support email correspondence: kept 6 months, then deleted.</li>
+  <li>Only information legally required to be retained is kept for the period the law requires.</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>You may ask what data we hold, correct it, delete it, or opt out of ad personalisation. If we refuse a request we will explain why within 7 days. You may also complain under India's Digital Personal Data Protection Act, 2023.</p>
+
+<h2>Contact</h2>
+<p>Developer: Karimbedi Mahesh, Tirupati, Andhra Pradesh, India · <a href="mailto:karimbetimahesh@gmail.com">karimbetimahesh@gmail.com</a> · Privacy policy: <a href="privacy.html">privacy.html</a></p>
+
+</div>
+</body>
+</html>
